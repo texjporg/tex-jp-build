@@ -1237,17 +1237,17 @@ def_code: begin
 def_code: begin
   if cur_chr=(del_code_base+128) then begin
     p:=cur_chr-128; scan_ascii_num; p:=p+cur_val; scan_optional_equals;
-    scan_int; n:=cur_val; scan_int; cur_val1:=n; {backwards; |cur_val1| may be clobbered by expansion}
-    if (cur_val1>@"FFFFFF) or (cur_val>@"FFFFFF) then
-      begin print_err("Invalid code ("); print_int(cur_val1); print(" ");
+    scan_int; n:=cur_val; scan_int; {backwards}
+    if (n>@"FFFFFF) or (cur_val>@"FFFFFF) then
+      begin print_err("Invalid code ("); print_int(n); print(" ");
       print_int(cur_val);
       print("), should be at most ""FFFFFF ""FFFFFF");
       help1("I'm going to use 0 instead of that illegal code value.");@/
-      error; cur_val1:=0; cur_val:=0;
+      error; n:=0; cur_val:=0;
       end;
-    cur_val1:=(cur_val1 div @"10000)*@"100+(cur_val1 mod @"100);
+    n:=(n div @"10000)*@"100+(n mod @"100);
     cur_val:=(cur_val div @"10000)*@"100+(cur_val mod @"100);
-    del_word_define(p,cur_val1,cur_val);
+    del_word_define(p,n,cur_val);
     end
   else begin
     @<Let |m| be the minimal legal code value, based on |cur_chr|@>;
