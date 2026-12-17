@@ -1237,7 +1237,7 @@ def_code: begin
 def_code: begin
   if cur_chr=(del_code_base+128) then begin
     p:=cur_chr-128; scan_ascii_num; p:=p+cur_val; scan_optional_equals;
-    scan_int; cur_val1:=cur_val; scan_int; {backwards}
+    scan_int; n:=cur_val; scan_int; cur_val1:=n; {backwards; |cur_val1| may be clobbered by expansion}
     if (cur_val1>@"FFFFFF) or (cur_val>@"FFFFFF) then
       begin print_err("Invalid code ("); print_int(cur_val1); print(" ");
       print_int(cur_val);
@@ -1252,7 +1252,7 @@ def_code: begin
   else begin
     @<Let |m| be the minimal legal code value, based on |cur_chr|@>;
     @<Let |n| be the largest legal code value, based on |cur_chr|@>;
-    p:=cur_chr; cur_val1:=p;
+    p:=cur_chr; q:=p; {|cur_val1| may be clobbered by |scan_int| (expansion)}
     if p=kcat_code_base then begin scan_char_num; p:=p+kcatcodekey(cur_val);
       if cur_val>=max_latin_val then m:=not_cjk; end
     else if p<math_code_base then begin scan_latin_num; p:=p+cur_val; end
@@ -1276,16 +1276,16 @@ def_code: begin
         end;
     end;
     if p<math_code_base then define(p,data,cur_val)
-    else if cur_val1=math_code_base then begin
+    else if q=math_code_base then begin
       if cur_val=@"8000 then cur_val:=@"80000
       else cur_val:=((cur_val div @"1000)*@"10000)+(cur_val mod @"1000);
       define(p,data,hi(cur_val));
       end
-    else if cur_val1=math_code_base+128 then begin
+    else if q=math_code_base+128 then begin
       cur_val:=((cur_val div @"10000) * @"100) + (cur_val mod @"100);
       define(p-128,data,hi(cur_val));
       end
-    else if cur_val1=del_code_base then begin
+    else if q=del_code_base then begin
       if cur_val>=0 then begin
         cur_val1:=cur_val div @"1000;
         cur_val1:=(cur_val1 div @"1000)*@"10000 + cur_val1 mod @"1000;
