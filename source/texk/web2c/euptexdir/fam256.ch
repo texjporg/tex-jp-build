@@ -308,9 +308,11 @@ if m=math_code_base then begin
     help2("A mathchar number must be between 0 and ""7FFF.")@/
       ("I changed this one to zero."); int_error(cur_val1);
     scanned_result(0)(int_val)
+    end
+  else begin
+    cur_val1:=(cur_val1 div @"10000)*@"1000+cur_val1 mod @"1000;
+    scanned_result(cur_val1)(int_val);
     end;
-  cur_val1:=(cur_val1 div @"10000)*@"1000+cur_val1 mod @"1000;
-  scanned_result(cur_val1)(int_val);
   end
 else if m=(math_code_base+128) then begin
   scan_ascii_num; cur_val1:=ho(math_code(cur_val));
